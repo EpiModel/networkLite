@@ -99,7 +99,7 @@ create_random_edgelist <- function(n_nodes, directed, bipartite, target_n_edges)
   structure(el, n = n_nodes, directed = directed, bipartite = bipartite)
 }
 
-test_that("net_attr overrides attributes(x)", {
+test_that("net_attr overrides attributes(x); also, has.edges()", {
   nw <- network.initialize(10, directed = FALSE)
   nw[3,7] <- 1
   el <- as.edgelist(nw)
@@ -110,6 +110,10 @@ test_that("net_attr overrides attributes(x)", {
   nwL <- networkLite(el, net_attr = list(n = 10, newattr = "val"))
   expect_equal(network.size(nwL), 10)
   expect_equal(get.network.attribute(nwL, "newattr"), "val")
+  expect_silent(expect_equal(
+    has.edges(nwL),
+    setNames(statnet.common::unwhich(c(3, 7), 10), 1:10)
+  ))
 })
 
 test_that("%e%<- behaves as expected", {

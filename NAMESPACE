@@ -29,6 +29,7 @@ S3method(get.edge.value,networkLite)
 S3method(get.inducedSubgraph,networkLite)
 S3method(get.network.attribute,networkLite)
 S3method(get.vertex.attribute,networkLite)
+S3method(has.edges,networkLite)
 S3method(is.na,networkLite)
 S3method(list.edge.attributes,networkLite)
 S3method(list.network.attributes,networkLite)
@@ -53,13 +54,19 @@ export(networkLite)
 export(networkLite_initialize)
 export(to_network_networkLite)
 import(network)
-importFrom(dplyr,bind_cols)
-importFrom(dplyr,bind_rows)
-importFrom(statnet.common,NVL)
-importFrom(statnet.common,NVL2)
-importFrom(statnet.common,attr)
-importFrom(statnet.common,modify_in_place)
+importFrom(dplyr,
+  bind_cols,
+  bind_rows
+)
+importFrom(statnet.common,
+  NVL,
+  NVL2,
+  attr,
+  modify_in_place
+)
 importFrom(stats,na.omit)
-importFrom(tibble,as_tibble)
-importFrom(tibble,is_tibble)
-importFrom(tibble,tibble)
+importFrom(tibble,
+  as_tibble,
+  is_tibble,
+  tibble
+)

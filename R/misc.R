@@ -179,3 +179,21 @@ valid.eids.networkLite <- function(x, ...) {
 is.networkLite <- function(x) {
   inherits(x, "networkLite")
 }
+
+#' Determine if specified vertices of a network have any edges (are
+#' not isolates)
+#'
+#' @param net a `networkLite`
+#'
+#' @export
+has.edges.networkLite <- function(net, v = seq_len(network.size(net)), ...) {
+  if ((n <- network.size(net)) == 0) {
+    return(logical(0))
+  }
+  if (any(v < 1) || any(v > network.size(net)))
+    stop("'v' argument must be a valid vertex id in has.edges")
+  ins <- tabulate(net$el$.head, n)[v]
+  outs <- tabulate(net$el$.tail, n)[v]
+
+  setNames(ins + outs != 0, v)
+}
