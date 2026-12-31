@@ -49,6 +49,9 @@ and the latter being used as the attribute names themselves}
 
 \item{matrix.type}{type of matrix to return from
 \code{as.matrix.networkLite}}
+
+\item{expand.bipartite}{whether to return the full \eqn{n\times
+n}{n*n} adjacency matrix or the \eqn{n_1\times n_2}{n1*n2} form}
 }
 \value{
 A \code{matrix} or \code{tibble} (possibly of class \code{edgelist})

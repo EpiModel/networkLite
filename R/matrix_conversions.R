@@ -14,6 +14,8 @@
 #' @param matrix.type type of matrix to return from
 #'        `as.matrix.networkLite`
 #' @param unit whether to return attributes for edges or for vertices
+#' @param expand.bipartite whether to return the full \eqn{n\times
+#'   n}{n*n} adjacency matrix or the \eqn{n_1\times n_2}{n1*n2} form
 #' @param ... additional arguments
 #'
 #' @return A `matrix` or `tibble` (possibly of class `edgelist`)
@@ -102,7 +104,7 @@ as.matrix.networkLite <- function(x,
 }
 
 #' @export
-as.matrix.networkLite.adjacency <- function(x, attrname = NULL, ...) {
+as.matrix.networkLite.adjacency <- function(x, attrname = NULL, expand.bipartite = FALSE,...) {
   el <- as.edgelist(x, na.rm = FALSE)
 
   if (!is.null(attrname)) {
@@ -123,7 +125,7 @@ as.matrix.networkLite.adjacency <- function(x, attrname = NULL, ...) {
 
   if (is.bipartite(x)) {
     bip <- x %n% "bipartite"
-    m[seq_len(bip), -seq_len(bip)]
+    if (expand.bipartite) m else m[seq_len(bip), -seq_len(bip)]
   } else {
     m
   }

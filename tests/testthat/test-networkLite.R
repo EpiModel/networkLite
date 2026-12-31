@@ -725,8 +725,11 @@ test_that("network and networkLite produce identical matrices, edgelists, and ti
           if(identical(attrname, TRUE)) next
 
           for(matrix.type in c("adjacency", "incidence", "edgelist")) {
-              expect_identical(as.matrix(nw, matrix.type = matrix.type, attrname = attrname, na.rm = na.rm),
-                               as.matrix(nwL, matrix.type = matrix.type, attrname = attrname, na.rm = na.rm))
+            for(expand.bipartite in c(FALSE, TRUE)) {
+              if(expand.bipartite && (matrix.type != "adjacency" || isFALSE(bipartite))) next
+              expect_identical(as.matrix(nw, matrix.type = matrix.type, attrname = attrname, expand.bipartite = expand.bipartite, na.rm = na.rm),
+                               as.matrix(nwL, matrix.type = matrix.type, attrname = attrname, expand.bipartite = expand.bipartite, na.rm = na.rm))
+            }
           }
 
           expect_identical(as.edgelist(nw, attrname = attrname, na.rm = na.rm),
