@@ -2,10 +2,21 @@
 % Please edit documentation in R/add_edges.R
 \name{add.edges.networkLite}
 \alias{add.edges.networkLite}
+\alias{add.edge.networkLite}
 \alias{[<-.networkLite}
 \title{Methods to Add or Modify Edges in a \code{networkLite}.}
 \usage{
 \method{add.edges}{networkLite}(x, tail, head, names.eval = NULL, vals.eval = NULL, ...)
+
+\method{add.edge}{networkLite}(
+  x,
+  tail,
+  head,
+  names.eval = NULL,
+  vals.eval = NULL,
+  edge.check = FALSE,
+  ...
+)
 
 \method{[}{networkLite}(x, i, j, names.eval = NULL, add.edges = FALSE) <- value
 }
@@ -17,20 +28,21 @@
 \item{head}{Vector of heads of edges to add to the \code{networkLite}.}
 
 \item{names.eval}{Names of edge attributes, or \code{NULL} to indicate that
-attributes are not being specified. For \code{add.edges}, this
-argument should be structured as a list of length equal to
-\code{length(tail)}, each element of which is a character vector
-of attribute names for the corresponding edge. For the replacement
-method \verb{[<-.networkLite}, this should argument should be a
-single attribute name, which is applied to all edges.}
+attributes are not being specified. For \code{add.edge}, supply the
+names for the single edge. For \code{add.edges}, supply a list of length
+\code{length(tail)} with the attribute names for each edge. For the
+replacement method \verb{[<-.networkLite}, supply one attribute name
+to apply to all edges.}
 
 \item{vals.eval}{Value(s) of edge attributes, or \code{NULL} to indicate
-that attributes are not being specified. This argument should be
-structured as a list of length equal to \code{length(tail)}, each
-element of which is a list of attribute values, in the same order
-as the corresponding attribute names in \code{names.eval}.}
+that attributes are not being specified. For \code{add.edge}, supply a
+list of values in the order of \code{names.eval}. For \code{add.edges}, supply
+a list of these lists, one per edge.}
 
 \item{...}{additional arguments}
+
+\item{edge.check}{Logical. Should \code{add.edge} signal an error if the edge
+already exists? By default, an existing edge is kept as is.}
 
 \item{i, j}{Nodal indices (must be missing for \code{networkLite} method).}
 
@@ -40,10 +52,14 @@ are not already present?}
 \item{value}{Edge values to assign (coerced to a matrix).}
 }
 \value{
-A \code{networkLite} object with edges added (if calling
-\code{add.edges}) or set to specified values (if calling
-\verb{[<-.networkLite}).
+A \code{networkLite} object with edges added or set to the specified values.
+\code{add.edge} and \code{add.edges} modify their input in place and return it
+invisibly.
 }
 \description{
 Methods to Add or Modify Edges in a \code{networkLite}.
+}
+\details{
+\code{add.edge} takes one vertex ID for each endpoint. For undirected
+networks, either order of the two endpoints identifies the same edge.
 }

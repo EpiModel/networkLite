@@ -152,6 +152,74 @@ test_that("is.adjacent handles undirected edges stored in reverse order", {
   expect_identical(is.adjacent(nwL, c(1, 3), c(3, 1)), c(TRUE, TRUE))
 })
 
+test_that("add.edge adds one attributed edge and updates the input in place", {
+  nw <- network.initialize(4)
+  add.edges(nw, c(1, 2), c(3, 4))
+  nw %e% "weight" <- c(2, 3)
+  nw %v% "group" <- c("a", "a", "b", "b")
+  lite <- as.networkLite(nw)
+
+  result <- withVisible(add.edge(lite, 3, 4, names.eval = list("weight", "label"),
+                                 vals.eval = list(7, c("a", "b")), edge.check = TRUE))
+  add.edge(nw, 3, 4, names.eval = "weight", vals.eval = list(7))
+
+  expect_false(result$visible)
+  expect_identical(result$value, lite)
+  expect_identical(get.edge.attribute(lite, "label", unlist = FALSE),
+                   list(NULL, NULL, c("a", "b")))
+  expect_equal(as.edgelist(lite, attrname = "weight"),
+               as.edgelist(nw, attrname = "weight"))
+})
+
+test_that("add.edge handles reverse undirected edges and invalid endpoints", {
+  lite <- networkLite(5, bipartite = 2)
+  add.edges(lite, 4, 1)
+  add.edge(lite, 1, 4)
+  expect_equal(network.edgecount(lite), 1L)
+  expect_error(add.edge(lite, 1, 4, edge.check = TRUE), "already exists")
+
+  add.edge(lite, 5, 2, names.eval = "weight")
+  expect_identical(lite$el$.tail, c(2L, 4L))
+  expect_identical(lite$el$.head, c(5L, 1L))
+  expect_identical(list.edge.attributes(lite), "na")
+  expect_error(add.edge(lite, 1, 6), "Illegal vertex")
+  expect_error(add.edge(lite, 1:2, 5), "one vertex")
+  expect_error(add.edge(lite, 1, 1), "Loops")
+  expect_equal(network.edgecount(lite), 2L)
+})
+
+test_that("get.neighborhood agrees with network on directed neighbor sets", {
+  nw <- network.initialize(5)
+  add.edges(nw, c(1, 1, 3, 4), c(2, 3, 1, 1))
+  nw %e% "na" <- c(FALSE, FALSE, FALSE, TRUE)
+
+  for (atomize in c(TRUE, FALSE)) {
+    lite <- as.networkLite(nw, atomize = atomize)
+    expect_identical(get.neighborhood(lite, 1), c(2L, 3L))
+    for (type in c("out", "in", "combined")) {
+      for (na.omit in c(TRUE, FALSE)) {
+        expect_identical(sort(get.neighborhood(lite, 1, type, na.omit)),
+                         sort(get.neighborhood(nw, 1, type, na.omit)))
+      }
+    }
+    expect_identical(get.neighborhood(lite, 5), integer())
+    expect_identical(get.neighborhood(lite, 6), numeric())
+  }
+})
+
+test_that("get.neighborhood follows both endpoints in undirected networks", {
+  lite <- networkLite(5, bipartite = 2)
+  add.edge(lite, 1, 3)
+  add.edges(lite, 4, 1)
+  add.edge(lite, 1, 5, "na", list(TRUE))
+
+  for (type in c("out", "in", "combined")) {
+    expect_identical(sort(get.neighborhood(lite, 1, type)), 3:4)
+    expect_identical(sort(get.neighborhood(lite, 1, type, na.omit = FALSE)), 3:5)
+  }
+  expect_identical(get.neighborhood(lite, 4), 1L)
+})
+
 test_that("%e%<- behaves as expected", {
   net_size <- 100
   bip_size <- 40

@@ -247,3 +247,39 @@ is.adjacent.networkLite <- function(x, vi, vj, na.omit = FALSE, ...) {
   adjacent[invalid] <- NA
   adjacent
 }
+
+#' Obtain the Neighborhood of a Vertex in a `networkLite`
+#'
+#' @param x A `networkLite` object.
+#' @param v A vertex ID.
+#' @param type The neighborhood to compute for directed networks. Use `"out"`
+#'   for outgoing edges, `"in"` for incoming edges, or `"combined"` for both.
+#'   Undirected networks always use both endpoints.
+#' @param na.omit Logical. Should edges marked as missing be ignored?
+#' @param ... Additional arguments.
+#' @return A vector of unique neighboring vertex IDs. An out-of-range or
+#'   missing vertex ID gives an empty vector.
+#' @seealso [network::get.neighborhood()]
+#' @export
+get.neighborhood.networkLite <- function(x, v, type = c("out", "in", "combined"),
+                                         na.omit = TRUE, ...) {
+  v <- as.integer(v)
+  if (length(v) != 1L) {
+    stop("`v` must specify one vertex in get.neighborhood")
+  }
+  if (is.na(v) || v < 1L || v > network.size(x)) {
+    return(numeric(0))
+  }
+  type <- if (is.directed(x)) match.arg(type) else "combined"
+
+  el <- x$el
+  present <- TRUE
+  if (na.omit && !is.null(el[["na"]])) {
+    edge_na <- as.logical(el[["na"]])
+    present <- !is.na(edge_na) & !edge_na
+  }
+
+  incoming <- if (type != "out") el$.tail[which(el$.head == v & present)]
+  outgoing <- if (type != "in") el$.head[which(el$.tail == v & present)]
+  unique(as.integer(c(incoming, outgoing)))
+}

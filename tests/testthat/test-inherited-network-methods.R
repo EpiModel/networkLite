@@ -83,30 +83,15 @@ test_that("summary creates a summary.network but printing requires network stora
                    capture.output(print(summary(nw, na.omit = FALSE, print.adj = FALSE))))
 })
 
-test_that("add.edge requires network storage", {
-  nw <- inherited_method_network()
-  lite <- as.networkLite(nw)
-  converted <- to_network_networkLite(lite)
-
-  expect_error(add.edge(lite, 3, 4), "unimplemented type in enlargeList")
-  expect_false(is.adjacent(lite, 3, 4))
-  add.edge(converted, 3, 4, names.eval = "weight", vals.eval = list(7))
-  add.edge(nw, 3, 4, names.eval = "weight", vals.eval = list(7))
-  expect_equal(as.edgelist(converted, attrname = "weight"),
-               as.edgelist(nw, attrname = "weight"))
-})
-
-test_that("edge and neighborhood queries require network storage", {
+test_that("edge queries require network storage", {
   nw <- inherited_method_network()
   lite <- as.networkLite(nw)
   converted <- to_network_networkLite(lite)
 
   expect_error(get.edgeIDs(lite, 1, alter = 3), "VECTOR_ELT")
   expect_error(get.edges(lite, 1, alter = 3), "VECTOR_ELT")
-  expect_error(get.neighborhood(lite, 1), "VECTOR_ELT")
   expect_equal(get.edgeIDs(converted, 1, alter = 3), get.edgeIDs(nw, 1, alter = 3))
   expect_equal(get.edges(converted, 1, alter = 3), get.edges(nw, 1, alter = 3))
-  expect_equal(get.neighborhood(converted, 1), get.neighborhood(nw, 1))
 })
 
 test_that("as.data.frame requires network storage for attributed networks", {

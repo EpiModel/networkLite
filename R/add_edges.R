@@ -7,17 +7,17 @@
 #' @param tail Vector of tails of edges to add to the `networkLite`.
 #' @param head Vector of heads of edges to add to the `networkLite`.
 #' @param names.eval Names of edge attributes, or `NULL` to indicate that
-#'        attributes are not being specified. For `add.edges`, this
-#'        argument should be structured as a list of length equal to
-#'        `length(tail)`, each element of which is a character vector
-#'        of attribute names for the corresponding edge. For the replacement
-#'        method `[<-.networkLite`, this should argument should be a
-#'        single attribute name, which is applied to all edges.
+#'        attributes are not being specified. For `add.edge`, supply the
+#'        names for the single edge. For `add.edges`, supply a list of length
+#'        `length(tail)` with the attribute names for each edge. For the
+#'        replacement method `[<-.networkLite`, supply one attribute name
+#'        to apply to all edges.
 #' @param vals.eval Value(s) of edge attributes, or `NULL` to indicate
-#'        that attributes are not being specified. This argument should be
-#'        structured as a list of length equal to `length(tail)`, each
-#'        element of which is a list of attribute values, in the same order
-#'        as the corresponding attribute names in `names.eval`.
+#'        that attributes are not being specified. For `add.edge`, supply a
+#'        list of values in the order of `names.eval`. For `add.edges`, supply
+#'        a list of these lists, one per edge.
+#' @param edge.check Logical. Should `add.edge` signal an error if the edge
+#'        already exists? By default, an existing edge is kept as is.
 #' @param i,j Nodal indices (must be missing for `networkLite` method).
 #' @param add.edges logical; should edges being assigned to be added if they
 #'        are not already present?
@@ -25,9 +25,9 @@
 #' @param ... additional arguments
 #'
 #' @return
-#' A `networkLite` object with edges added (if calling
-#' `add.edges`) or set to specified values (if calling
-#' `[<-.networkLite`).
+#' A `networkLite` object with edges added or set to the specified values.
+#' `add.edge` and `add.edges` modify their input in place and return it
+#' invisibly.
 #'
 #' @export
 #'
@@ -77,6 +77,48 @@ add.edges.networkLite <- function(x, tail, head, names.eval = NULL,
   x$el <- dplyr::bind_rows(ensure_list(list(x$el, update_tibble)))
   x$el <- x$el[order(x$el$.tail, x$el$.head), ]
   x$el <- x$el[!duplicated(x$el[, c(".tail", ".head")]), ]
+
+  modify_in_place(x)
+}
+
+#' @rdname add_edges
+#' @details `add.edge` takes one vertex ID for each endpoint. For undirected
+#'   networks, either order of the two endpoints identifies the same edge.
+#' @export
+add.edge.networkLite <- function(x, tail, head, names.eval = NULL,
+                                 vals.eval = NULL, edge.check = FALSE, ...) {
+  tail <- as.integer(tail)
+  head <- as.integer(head)
+  size <- network.size(x)
+  if (length(tail) != 1L || length(head) != 1L) {
+    stop("`tail` and `head` must each specify one vertex in add.edge")
+  }
+  if (is.na(tail) || is.na(head) || tail < 1L || head < 1L ||
+      tail > size || head > size) {
+    stop("Illegal vertex reference in add.edge")
+  }
+  if (tail == head) {
+    stop("Loops are unsupported in networkLite")
+  }
+
+  el <- x$el
+  existing <- el$.tail == tail & el$.head == head
+  if (!is.directed(x)) {
+    existing <- existing | (el$.tail == head & el$.head == tail)
+    endpoints <- sort(c(tail, head))
+    tail <- endpoints[1L]
+    head <- endpoints[2L]
+  }
+  if (any(existing, na.rm = TRUE)) {
+    if (isTRUE(as.logical(edge.check)[1L])) {
+      stop("Edge already exists in add.edge")
+    }
+  } else {
+    if (!length(vals.eval)) {
+      names.eval <- NULL
+    }
+    x <- add.edges(x, tail, head, list(as.character(names.eval)), list(vals.eval), ...)
+  }
 
   modify_in_place(x)
 }
