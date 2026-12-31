@@ -116,6 +116,42 @@ test_that("net_attr overrides attributes(x); also, has.edges()", {
   ))
 })
 
+test_that("is.adjacent agrees with network for vectorized dyads", {
+  vi <- rep(1:4, each = 4)
+  vj <- rep(1:4, times = 4)
+
+  for (directed in c(FALSE, TRUE)) {
+    for (bipartite in if (directed) FALSE else c(FALSE, 2)) {
+      nw <- network.initialize(4, directed = directed, bipartite = bipartite)
+      nwL <- networkLite(4, directed = directed, bipartite = bipartite)
+      add.edges(nw, 1:2, 3:4)
+      add.edges(nwL, 1:2, 3:4)
+      set.edge.attribute(nw, "na", c(FALSE, TRUE))
+      set.edge.attribute(nwL, "na", list(FALSE, TRUE))
+
+      expect_identical(is.adjacent(nwL, vi, vj), is.adjacent(nw, vi, vj))
+      expect_identical(is.adjacent(nwL, vi, vj, na.omit = TRUE),
+                       is.adjacent(nw, vi, vj, na.omit = TRUE))
+      expect_identical(is.adjacent(nwL, c(1, 2), c(3, 4, 4)),
+                       c(TRUE, NA, FALSE))
+    }
+  }
+})
+
+test_that("is.adjacent handles empty networks and invalid vertex IDs", {
+  nwL <- networkLite(3)
+
+  expect_identical(is.adjacent(nwL, 1, 2), FALSE)
+  expect_identical(is.adjacent(nwL, integer(), integer()), logical())
+  expect_identical(is.adjacent(nwL, 1, c(2, 0, 4, NA)), c(FALSE, NA, NA, NA))
+})
+
+test_that("is.adjacent handles undirected edges stored in reverse order", {
+  nwL <- networkLite(3)
+  add.edges(nwL, 3, 1)
+  expect_identical(is.adjacent(nwL, c(1, 3), c(3, 1)), c(TRUE, TRUE))
+})
+
 test_that("%e%<- behaves as expected", {
   net_size <- 100
   bip_size <- 40

@@ -197,3 +197,50 @@ has.edges.networkLite <- function(net, v = seq_len(network.size(net)), ...) {
 
   setNames(ins + outs != 0, v)
 }
+
+#' Determine Whether Vertices Are Adjacent in a `networkLite`
+#'
+#' @param x A `networkLite` object.
+#' @param vi,vj Vectors of vertex IDs. The shorter vector is recycled to the
+#'   length of the longer one.
+#' @param na.omit Logical. Should edges marked as missing be treated as absent?
+#' @param ... Additional arguments.
+#'
+#' @return A logical vector giving the adjacency of each pair. A missing or
+#'   out-of-range vertex ID gives `NA`. An edge marked as missing gives `NA`
+#'   unless `na.omit = TRUE`, in which case it gives `FALSE`.
+#' @details For directed networks, `vi` is the tail and `vj` is the head.
+#'   For undirected networks, the order of the vertex IDs does not matter.
+#' @seealso [network::is.adjacent()]
+#' @export
+is.adjacent.networkLite <- function(x, vi, vj, na.omit = FALSE, ...) {
+  len <- max(length(vi), length(vj))
+  vi <- rep_len(as.integer(vi), len)
+  vj <- rep_len(as.integer(vj), len)
+  size <- network.size(x)
+  invalid <- is.na(vi) | is.na(vj) | vi < 1L | vj < 1L | vi > size | vj > size
+
+  el <- x$el
+  # Store the two vertex IDs as the real and imaginary parts of each key.
+  if (is.directed(x)) {
+    query <- complex(real = vi, imaginary = vj)
+    edges <- complex(real = el$.tail, imaginary = el$.head)
+  } else {
+    query <- complex(real = pmin(vi, vj), imaginary = pmax(vi, vj))
+    edges <- complex(real = pmin(el$.tail, el$.head),
+                     imaginary = pmax(el$.tail, el$.head))
+  }
+
+  edge_na <- if (is.null(el[["na"]])) {
+    logical(length(edges))
+  } else {
+    as.logical(get.edge.attribute(x, "na", null.na = TRUE))
+  }
+  missing_edge <- is.na(edge_na) | edge_na
+  adjacent <- query %in% edges[!missing_edge]
+  if (!na.omit && any(missing_edge)) {
+    adjacent[!adjacent & query %in% edges[missing_edge]] <- NA
+  }
+  adjacent[invalid] <- NA
+  adjacent
+}
