@@ -71,6 +71,7 @@ as.network.networkLite <- function(x, ...) {
 #'
 #' @param x a `networkLite` object
 #' @param name passed to `[[`, but some special cases (`"oel"` nd `"iel"` are handled)
+#' @param ... additional arguments, currently unused
 #'
 #' @note Please do not rely on these unless you absolutely have to;
 #'   since they slow down access to `networkLite` objects, they may be

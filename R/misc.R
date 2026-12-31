@@ -184,6 +184,8 @@ is.networkLite <- function(x) {
 #' not isolates)
 #'
 #' @param net a `networkLite`
+#' @param v numeric vector of vertices to query
+#' @param ... additional arguments, currently unused
 #'
 #' @export
 has.edges.networkLite <- function(net, v = seq_len(network.size(net)), ...) {
@@ -195,6 +197,7 @@ has.edges.networkLite <- function(net, v = seq_len(network.size(net)), ...) {
   ins <- tabulate(net$el$.head, n)[v]
   outs <- tabulate(net$el$.tail, n)[v]
 
+  #' @importFrom stats setNames
   setNames(ins + outs != 0, v)
 }
 

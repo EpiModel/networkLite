@@ -65,7 +65,10 @@ importFrom(statnet.common,
   attr,
   modify_in_place
 )
-importFrom(stats,na.omit)
+importFrom(stats,
+  na.omit,
+  setNames
+)
 importFrom(tibble,
   as_tibble,
   is_tibble,

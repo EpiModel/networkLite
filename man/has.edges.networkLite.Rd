@@ -9,6 +9,10 @@ not isolates)}
 }
 \arguments{
 \item{net}{a \code{networkLite}}
+
+\item{v}{numeric vector of vertices to query}
+
+\item{...}{additional arguments, currently unused}
 }
 \description{
 Determine if specified vertices of a network have any edges (are

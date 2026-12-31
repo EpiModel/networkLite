@@ -13,6 +13,8 @@
 \item{x}{a \code{networkLite} object}
 
 \item{name}{passed to \code{[[}, but some special cases (\code{"oel"} nd \code{"iel"} are handled)}
+
+\item{...}{additional arguments, currently unused}
 }
 \description{
 Since the purpose of \code{\link{networkLite}} is to be a drop-in replacement
