@@ -250,7 +250,7 @@ test_that("%e%<- behaves as expected", {
   }
 })
 
-test_that("add edges, add vertices, and ensure_list", {
+test_that("add edges, add vertices, and ensure_list; and as_tibble with list na attribute", {
   el <- cbind(1:3, 2:4)
   attr(el, "n") <- 5
   nwL <- networkLite(el)
@@ -274,6 +274,7 @@ test_that("add edges, add vertices, and ensure_list", {
   expect_identical(nwL$el$na, logical(5))
   nwL <- add.edges(nwL, tail = c(1,1), head = c(3,5), names.eval = list("na", "na"), vals.eval = list(list(FALSE),list(TRUE)))
   expect_identical(nwL$el$na, as.list(c(rep(FALSE, 3), TRUE, rep(FALSE, 3))))
+  expect_silent(tibble::as_tibble(nwL))
   nwL <- atomize(nwL, upcast = FALSE)
   nwL <- atomize(nwL, upcast = TRUE)
 })

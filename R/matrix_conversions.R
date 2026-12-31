@@ -79,7 +79,7 @@ as_tibble.networkLite <- function(x, attrnames = (match.arg(unit) == "vertices")
     attrnames <- na.omit(setdiff(names(df), c(".tail", ".head", ".eid"))[attrnames])
 
   # Keep only requested columns, but make sure all named columns are present
-  if (na.rm) df <- df[!df$na, ]
+  if (na.rm) df <- df[!unlist(df[["na"]]), ]
   df <- df[intersect(c(".tail", ".head", ".eid", attrnames), names(df))]
   for (a in setdiff(attrnames, names(df))) df[[a]] <- rep(list(), nrow(df))
 

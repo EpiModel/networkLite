@@ -5,6 +5,7 @@
 - `as.networkLite()` can now convert objects through `as.network()` when no more specific method is available.
 - `to_network_networkLite()` now preserves the class vector of the input, removing its first `networkLite` entry.
 - Added compatibility fallbacks for `$oel`, `$iel`, and `[` on `networkLite` objects for code that uses `network` internals or indexing. These are temporary and will likely be removed in a future release.
+- Fixes to `as_tibble.networkLite()`'s handling of `"na"` edge attribute.
 
 ## networkLite 1.1.0
 
