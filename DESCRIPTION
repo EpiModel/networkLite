@@ -1,5 +1,5 @@
 Package: networkLite
-Version: 1.1.0-114
+Version: 1.2.0-114
 Date: 2026-12-31
 Title: An Simplified Implementation of the 'network' Package Functionality
 Description: An implementation of some of the core 'network' package functionality based on a 
