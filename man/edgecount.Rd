@@ -2,12 +2,9 @@
 % Please edit documentation in R/misc.R
 \name{network.edgecount.networkLite}
 \alias{network.edgecount.networkLite}
-\alias{network.naedgecount.networkLite}
 \title{Count Edges in a \code{networkLite}}
 \usage{
 \method{network.edgecount}{networkLite}(x, na.omit = TRUE, ...)
-
-\method{network.naedgecount}{networkLite}(x, ...)
 }
 \arguments{
 \item{x}{A \code{networkLite} object.}

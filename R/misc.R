@@ -25,11 +25,6 @@ network.edgecount.networkLite <- function(x, na.omit = TRUE, ...) {
   }
 }
 
-#' @rdname edgecount
-#' @export
-network.naedgecount.networkLite <- function(x, ...) {
-  sum(x %e% "na")
-}
 
 #' @rdname print
 #'

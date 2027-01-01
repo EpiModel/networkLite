@@ -17,6 +17,9 @@ test_that("inherited network predicates and counts agree with network", {
       expect_identical(is.bipartite(lite), bipartite > 0)
       expect_equal(network.size(lite), 4L)
       for (na.omit in c(TRUE, FALSE)) {
+        if (!na.omit)
+          expect_equal(network.naedgecount(lite),
+                       network.naedgecount(nw))
         expect_equal(network.dyadcount(lite, na.omit = na.omit),
                      network.dyadcount(nw, na.omit = na.omit))
         expect_equal(network.density(lite, na.omit = na.omit, discount.bipartite = TRUE),
