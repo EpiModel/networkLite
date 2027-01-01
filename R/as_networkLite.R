@@ -15,8 +15,7 @@
 #' The last resort is to call `as.network(x, ...)` and then convert
 #' the result to `networkLite`.
 #'
-#' Currently the network attributes `hyper`, `multiple`, and
-#' `loops` must be `FALSE` for `networkLite`s;
+#' The network attributes `hyper` and `multiple` must be `FALSE` for `networkLite`s;
 #' attempting to convert a `network` to a `networkLite` when
 #' this is not the case will result in an error.
 #'
@@ -43,9 +42,9 @@ as.networkLite.default <- function(x, ...) {
 #' @rdname as_networkLite
 #' @export
 as.networkLite.network <- function(x, ..., atomize = TRUE) {
-  if (is.hyper(x) || is.multiplex(x) || has.loops(x)) {
-    stop("cannot coerce `network` to `networkLite` unless `hyper`,",
-         " `multiple`, and `loops` are all `FALSE`")
+  if (is.hyper(x) || is.multiplex(x)) {
+    stop("cannot coerce `network` to `networkLite` unless `hyper`",
+         " and `multiple` are both `FALSE`")
   }
 
   el <- as.edgelist(x, na.rm = FALSE)

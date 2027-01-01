@@ -24,7 +24,8 @@
 to_network_networkLite <- function(x, ...) {
   nw <- network.initialize(network.size(x),
                            directed = x %n% "directed",
-                           bipartite = x %n% "bipartite")
+                           bipartite = x %n% "bipartite",
+                           loops = has.loops(x))
 
   el <- as.edgelist(x, na.rm = FALSE)
 

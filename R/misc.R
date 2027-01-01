@@ -65,8 +65,8 @@ print.summary.networkLite <- function(x, ...) {
 #' @param x A `networkLite`.
 #'
 #' @return
-#' A `networkLite` with the same network size, directedness, and
-#' bipartiteness as `x`, whose edges are precisely those edges in
+#' A `networkLite` with the same network size, directedness, 
+#' bipartiteness, and self-loop setting as `x`, whose edges are precisely those edges in
 #' `x` that are missing in `x`. Edges in the returned
 #' `networkLite` are marked as not missing.
 #'
@@ -75,7 +75,8 @@ print.summary.networkLite <- function(x, ...) {
 is.na.networkLite <- function(x) {
   y <- networkLite(network.size(x),
                    directed = x %n% "directed",
-                   bipartite = x %n% "bipartite")
+                   bipartite = x %n% "bipartite",
+                   loops = has.loops(x))
   el <- as.edgelist(x, na.rm = FALSE)
   elna <- el[NVL(x %e% "na", logical(NROW(el))), , drop = FALSE]
   add.edges(y, elna[, 1], elna[, 2])
@@ -92,6 +93,8 @@ is.na.networkLite <- function(x) {
 #' in either `e1` or `e2`. For the `-` method, a
 #' `networkLite` whose edges are those in `e1` and not in
 #' `e2`.
+#' The sum allows loops if either input allows them. The difference
+#' keeps the loop setting of `e1`.
 #'
 #' @export
 #'
@@ -115,7 +118,8 @@ is.na.networkLite <- function(x) {
   } else {
     edgelist <- tibble(.tail = e1$el$.tail, .head = e1$el$.head)
   }
-  out <- networkLite(e1 %n% "n", e1 %n% "directed", e1 %n% "bipartite")
+  out <- networkLite(e1 %n% "n", e1 %n% "directed", e1 %n% "bipartite",
+                     loops = has.loops(e1) || has.loops(e2))
   add.edges(out, edgelist$.tail, edgelist$.head)
   out
 }
@@ -144,7 +148,8 @@ is.na.networkLite <- function(x) {
   } else {
     edgelist <- tibble(.tail = e1$el$.tail, .head = e1$el$.head)
   }
-  out <- networkLite(e1 %n% "n", e1 %n% "directed", e1 %n% "bipartite")
+  out <- networkLite(e1 %n% "n", e1 %n% "directed", e1 %n% "bipartite",
+                     loops = has.loops(e1))
   add.edges(out, edgelist$.tail, edgelist$.head)
   out
 }

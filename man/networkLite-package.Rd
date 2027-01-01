@@ -52,8 +52,8 @@ not bipartite, or the size of the first bipartition if the network is bipartite)
 indicating if the network is allowed to have loops).
 }
 
-For \code{networkLite}s, the three network attributes \code{"hyper"},
-\code{"multiple"}, and \code{"loops"} must all be \code{FALSE}. Even with
+For \code{networkLite}s, the network attributes \code{"hyper"} and
+\code{"multiple"} must both be \code{FALSE}. Even with
 these restrictions, \code{networkLite}s do not provide all the functionality
 that \code{network}s do, but attempt to offer what is necessary for backend
 use in \code{ergm}, \code{tergm}, and \code{EpiModel}.

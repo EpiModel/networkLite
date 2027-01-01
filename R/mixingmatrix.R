@@ -31,7 +31,7 @@ mixingmatrix.networkLite <- function(object, attr, ...) {
              to = factor(all_attr[el[, 2]], levels = col_levels))
 
   if (!is.bipartite(nw) && !is.directed(nw)) {
-    m <- m + t(m) - diag(diag(m))
+    m <- m + t(m) - diag(diag(m), nrow(m))
   }
 
   m

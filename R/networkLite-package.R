@@ -45,8 +45,8 @@
 #'   (a logical indicating if the network is a multigraph), and `"loops"` (a logical
 #'   indicating if the network is allowed to have loops).
 #'
-#' For `networkLite`s, the three network attributes `"hyper"`,
-#' `"multiple"`, and `"loops"` must all be `FALSE`. Even with
+#' For `networkLite`s, the network attributes `"hyper"` and
+#' `"multiple"` must both be `FALSE`. Even with
 #' these restrictions, `networkLite`s do not provide all the functionality
 #' that `network`s do, but attempt to offer what is necessary for backend
 #' use in `ergm`, `tergm`, and `EpiModel`.

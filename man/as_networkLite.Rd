@@ -37,8 +37,7 @@ returns the \code{networkLite} object unchanged.
 The last resort is to call \code{as.network(x, ...)} and then convert
 the result to \code{networkLite}.
 
-Currently the network attributes \code{hyper}, \code{multiple}, and
-\code{loops} must be \code{FALSE} for \code{networkLite}s;
+The network attributes \code{hyper} and \code{multiple} must be \code{FALSE} for \code{networkLite}s;
 attempting to convert a \code{network} to a \code{networkLite} when
 this is not the case will result in an error.
 

@@ -26,6 +26,8 @@
 #'        default.
 #' @param directed,bipartite Common network attributes that may be set via
 #'        arguments to the `networkLite.numeric` method.
+#' @param loops Logical. Are self-loops allowed? Defaults to `FALSE`.
+#'        Self-loops can only occur in unipartite networks.
 #' @param atomize Logical; should we call [`atomize`] on the
 #'        `networkLite` before returning it? Note that unlike
 #'        [`as.networkLite`], the default value here is `FALSE`.
@@ -39,11 +41,11 @@
 #' list of vertex attributes `attr`, and a named list of network attributes
 #' `net_attr`, and returns a `networkLite` object, which is a named list with
 #' fields `el`, `attr`, and `gal`, corresponding to the arguments `x`, `attr`,
-#' and `net_attr`. Missing network attributes `directed` and `bipartite` are
+#' and `net_attr`. Missing network attributes `directed`, `bipartite`, and `loops` are
 #' defaulted to `FALSE`; the network size attribute `n` must not be missing.
 #'
 #' The `numeric` method takes a number `x` as well as the network
-#' attributes `directed` and `bipartite` (defaulting to `FALSE`),
+#' attributes `directed`, `bipartite`, and `loops` (defaulting to `FALSE`),
 #' and returns an empty `networkLite` with these network attributes and
 #' number of nodes `x`.
 #'
@@ -129,10 +131,12 @@ networkLite.edgelist <- function(
     nw$gal[["multiple"]] <- FALSE
   }
 
-  if (!isFALSE(nw$gal[["loops"]]) || !isFALSE(nw$gal[["hyper"]]) ||
-        !isFALSE(nw$gal[["multiple"]])) {
-    stop("networkLite requires network attributes `loops`, `hyper`, and",
+  if (!isFALSE(nw$gal[["hyper"]]) || !isFALSE(nw$gal[["multiple"]])) {
+    stop("networkLite requires network attributes `hyper` and",
          " `multiple` be `FALSE`.")
+  }
+  if (!isTRUE(nw$gal[["loops"]]) && !isFALSE(nw$gal[["loops"]])) {
+    stop("`loops` must be TRUE or FALSE.")
   }
 
   ## for consistency with network,
@@ -141,6 +145,7 @@ networkLite.edgelist <- function(
   nw$gal[["n"]] <- as.numeric(nw$gal[["n"]])
 
   class(nw) <- c("networkLite", "network")
+  check_self_loops(nw, el$.tail, el$.head)
 
   if (atomize == TRUE) {
     nw <- atomize(nw, ...)
@@ -158,13 +163,17 @@ networkLite.matrix <- networkLite.edgelist
 networkLite.numeric <- function(x,
                                 directed = FALSE,
                                 bipartite = FALSE,
+                                loops = FALSE,
                                 ...) {
+  if (!isTRUE(loops) && !isFALSE(loops)) {
+    stop("`loops` must be TRUE or FALSE.")
+  }
   x <- as.numeric(x) # so it's not of class integer
 
   el <- as_tibble(list(.tail = integer(0), .head = integer(0), na = logical(0)))
   attr <- list(vertex.names = seq_len(x), na = logical(x))
   gal <- list(n = x, directed = directed, bipartite = bipartite,
-              loops = FALSE, hyper = FALSE, multiple = FALSE)
+              loops = loops, hyper = FALSE, multiple = FALSE)
 
   nw <- list(el = el, attr = as_tibble(attr), gal = gal)
 

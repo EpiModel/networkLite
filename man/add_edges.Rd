@@ -60,6 +60,8 @@ invisibly.
 Methods to Add or Modify Edges in a \code{networkLite}.
 }
 \details{
+Self-loops require a unipartite network with \code{loops = TRUE}.
+
 \code{add.edge} takes one vertex ID for each endpoint. For undirected
 networks, either order of the two endpoints identifies the same edge.
 }

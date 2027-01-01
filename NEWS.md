@@ -1,5 +1,6 @@
 ## networkLite 1.2.0
 
+- Added self-loop (`loops = TRUE`) support.
 - Added `is.networkLite()` to test whether an object inherits from `networkLite`.
 - Added `has.edges()`, `is.adjacent()`, `add.edge()`, and `get.neighborhood()` methods for `networkLite` objects.
 - `as.networkLite()` can now convert objects through `as.network()` when no more specific method is available.

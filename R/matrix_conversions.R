@@ -119,7 +119,7 @@ as.matrix.networkLite.adjacency <- function(x, attrname = NULL, expand.bipartite
   m <- matrix(0, nrow = n, ncol = n)
   m[el] <- vals
   if (!is.directed(x)) {
-    m[el[, c(2, 1)]] <- vals
+    m[el[, c(2, 1), drop = FALSE]] <- vals
   }
   dimnames(m) <- rep(list(network.vertex.names(x)), 2)
 
@@ -144,6 +144,10 @@ as.matrix.networkLite.incidence <- function(x, attrname = NULL, ...) {
 
   m[cbind(el[, 1], seq_len(NROW(el)))] <- if (is.directed(x)) -vals else vals
   m[cbind(el[, 2], seq_len(NROW(el)))] <- vals
+  if (is.directed(x)) {
+    loops <- which(el[, 1] == el[, 2])
+    m[cbind(el[loops, 1], loops)] <- 0
+  }
 
   m
 }

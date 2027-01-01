@@ -10,9 +10,9 @@
 \item{x}{A \code{networkLite}.}
 }
 \value{
-A \code{networkLite} with the same network size, directedness, and
-bipartiteness as \code{x}, whose edges are precisely those edges in
-\code{x} that are missing in \code{x}. Edges in the returned
+A \code{networkLite} with the same network size, directedness, bipartiteness,
+and loop setting as \code{x}, whose edges are precisely those missing in \code{x}.
+Edges in the returned
 \code{networkLite} are marked as not missing.
 }
 \description{

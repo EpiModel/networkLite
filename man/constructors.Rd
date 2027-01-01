@@ -28,9 +28,15 @@ networkLite(x, ...)
   atomize = FALSE
 )
 
-\method{networkLite}{numeric}(x, directed = FALSE, bipartite = FALSE, ...)
+\method{networkLite}{numeric}(x, directed = FALSE, bipartite = FALSE, loops = FALSE, ...)
 
-networkLite_initialize(x, directed = FALSE, bipartite = FALSE, ...)
+networkLite_initialize(
+  x,
+  directed = FALSE,
+  bipartite = FALSE,
+  loops = FALSE,
+  ...
+)
 }
 \arguments{
 \item{x}{Either an \code{edgelist} class network representation, or a number
@@ -55,7 +61,7 @@ length equal to the number of nodes in the network.}
 size attribute named \code{"n"}. Defaults to a subset of the \code{attr}-style
 attributes of \code{x} for backwards compatibility; it is recommended that
 new code specify \code{net_attr} explicitly rather than relying on this
-default.}
+default. Set \code{net_attr[["loops"]]} to \code{TRUE} to allow self-loops.}
 
 \item{atomize}{Logical; should we call \code{\link{atomize}} on the
 \code{networkLite} before returning it? Note that unlike
@@ -63,6 +69,9 @@ default.}
 
 \item{directed, bipartite}{Common network attributes that may be set via
 arguments to the \code{networkLite.numeric} method.}
+
+\item{loops}{Logical. Are self-loops allowed? Defaults to \code{FALSE}.
+Self-loops can only occur in unipartite networks.}
 }
 \value{
 A \code{networkLite} object constructed according to the inputs.
@@ -78,11 +87,11 @@ The \code{edgelist} method takes an \code{edgelist} class object \code{x}, a nam
 list of vertex attributes \code{attr}, and a named list of network attributes
 \code{net_attr}, and returns a \code{networkLite} object, which is a named list with
 fields \code{el}, \code{attr}, and \code{gal}, corresponding to the arguments \code{x}, \code{attr},
-and \code{net_attr}. Missing network attributes \code{directed} and \code{bipartite} are
+and \code{net_attr}. Missing network attributes \code{directed}, \code{bipartite}, and \code{loops} are
 defaulted to \code{FALSE}; the network size attribute \code{n} must not be missing.
 
 The \code{numeric} method takes a number \code{x} as well as the network
-attributes \code{directed} and \code{bipartite} (defaulting to \code{FALSE}),
+attributes \code{directed}, \code{bipartite}, and \code{loops} (defaulting to \code{FALSE}),
 and returns an empty \code{networkLite} with these network attributes and
 number of nodes \code{x}.
 

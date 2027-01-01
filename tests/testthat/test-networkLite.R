@@ -1242,7 +1242,7 @@ test_that("as.networkLite conversion errors work as expected with respect to net
   expect_error(nwL <- as.networkLite(nw), "cannot coerce `network` to `networkLite`")
 
   nw <- network.initialize(net_size, directed = FALSE, bipartite = FALSE, loops = TRUE)
-  expect_error(nwL <- as.networkLite(nw), "cannot coerce `network` to `networkLite`")
+  expect_true(has.loops(as.networkLite(nw)))
 })
 
 test_that("more network conversions", {

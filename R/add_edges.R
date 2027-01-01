@@ -62,6 +62,7 @@ add.edges.networkLite <- function(x, tail, head, names.eval = NULL,
     update_list <- c(update_list, list(na = logical(length(tail))))
   }
   update_tibble <- as_tibble(c(list(.tail = tail, .head = head), update_list))
+  check_self_loops(x, update_tibble$.tail, update_tibble$.head)
 
   new_names <- names(update_tibble) # including ".tail", ".head", and "na"
   old_names <- names(x$el)
@@ -97,9 +98,7 @@ add.edge.networkLite <- function(x, tail, head, names.eval = NULL,
       tail > size || head > size) {
     stop("Illegal vertex reference in add.edge")
   }
-  if (tail == head) {
-    stop("Loops are unsupported in networkLite")
-  }
+  check_self_loops(x, tail, head)
 
   el <- x$el
   existing <- el$.tail == tail & el$.head == head
@@ -123,6 +122,13 @@ add.edge.networkLite <- function(x, tail, head, names.eval = NULL,
   modify_in_place(x)
 }
 
+check_self_loops <- function(x, tail, head) {
+  if (any(tail == head, na.rm = TRUE) &&
+        (!isTRUE(has.loops(x)) || is.bipartite(x))) {
+    stop("Loops require a unipartite networkLite with `loops = TRUE`.")
+  }
+}
+
 #' @rdname add_edges
 #' @export
 "[<-.networkLite" <- function(x, i, j, names.eval = NULL,
@@ -144,10 +150,9 @@ add.edge.networkLite <- function(x, tail, head, names.eval = NULL,
     return(x)
   }
 
-  b1 <- if (is.bipartite(x)) x %n% "bipartite" else
-    network.size(x)
-  b2 <- if (is.bipartite(x)) network.size(x) - x %n% "bipartite" else
-    network.size(x)
+  bipartite <- is.bipartite(x)
+  b1 <- if (bipartite) x %n% "bipartite" else network.size(x)
+  b2 <- if (bipartite) network.size(x) - b1 else network.size(x)
 
   if (!is.matrix(value)) {
     value <- matrix(value, nrow = b1, ncol = b2)
@@ -158,59 +163,26 @@ add.edge.networkLite <- function(x, tail, head, names.eval = NULL,
     value <- value[seq_len(b1), seq_len(b2), drop = FALSE]
   }
 
-  if (is.null(names.eval)) {
-    # add edges whether or not add.edges is TRUE,
-    #   for consistency with `network` behavior
+  # A matrix without an attribute name always replaces the edge set.
+  if (is.null(names.eval) || add.edges) {
     w <- which(value != 0, arr.ind = TRUE)
-    if (is.bipartite(x)) {
-      w[, 2] <- w[, 2] + b1
-    }
-    if (!is.directed(x)) {
-      w <- w[w[, 1] < w[, 2], , drop = FALSE]
-    } else {
-      w <- w[w[, 1] != w[, 2], , drop = FALSE]
+    if (!bipartite) {
+      keep <- isTRUE(has.loops(x)) | w[, 1] != w[, 2]
+      if (!is.directed(x)) keep <- keep & w[, 1] <= w[, 2]
+      w <- w[keep, , drop = FALSE]
     }
     w <- w[order(w[, 1], w[, 2]), , drop = FALSE]
-    x$el <- as_tibble(list(.tail = as.integer(w[, 1]),
-                           .head = as.integer(w[, 2]),
-                           na = logical(NROW(w))))
+    head <- if (bipartite) w[, 2] + b1 else w[, 2]
+    edges <- list(.tail = as.integer(w[, 1]), .head = as.integer(head))
+    if (!is.null(names.eval)) edges <- c(edges, setNames(list(value[w]), names.eval))
+    if (!("na" %in% names(edges))) edges$na <- logical(nrow(w))
+    x$el <- as_tibble(edges)
   } else {
-    if (!add.edges) {
-      el <- as.edgelist(x, na.rm = FALSE)
-      if (is.bipartite(x)) {
-        el[, 2] <- el[, 2] - b1
-      }
-      if (names.eval == "na") {
-        value[is.na(value)] <- FALSE
-      }
-      set.edge.attribute(x, names.eval, value[el])
-    } else {
-      w <- which(value != 0, arr.ind = TRUE)
-      vals <- value[w]
-      if (is.bipartite(x)) {
-        w[, 2] <- w[, 2] + b1
-      }
-      if (!is.directed(x)) {
-        vals <- vals[w[, 1] < w[, 2]]
-        w <- w[w[, 1] < w[, 2], , drop = FALSE]
-      } else {
-        vals <- vals[w[, 1] != w[, 2]]
-        w <- w[w[, 1] != w[, 2], , drop = FALSE]
-      }
-      vals <- vals[order(w[, 1], w[, 2])]
-      w <- w[order(w[, 1], w[, 2]), , drop = FALSE]
-      if (names.eval == "na") {
-        vals[is.na(vals)] <- FALSE
-        tbl_list <- list(as.integer(w[, 1]), as.integer(w[, 2]), vals)
-        names(tbl_list) <- c(".tail",
-                             ".head",
-                             names.eval)
-      } else {
-        tbl_list <- list(as.integer(w[, 1]), as.integer(w[, 2]), vals, logical(NROW(w)))
-        names(tbl_list) <- c(".tail", ".head", names.eval, "na")
-      }
-      x$el <- as_tibble(tbl_list)
+    el <- as.edgelist(x, na.rm = FALSE)
+    if (bipartite) {
+      el[, 2] <- el[, 2] - b1
     }
+    set.edge.attribute(x, names.eval, value[el])
   }
   return(x)
 }
