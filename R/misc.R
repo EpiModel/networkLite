@@ -25,32 +25,37 @@ network.edgecount.networkLite <- function(x, na.omit = TRUE, ...) {
   }
 }
 
+NETWORKLITE_PRINT_HEADER <- "networkLite with properties:"
 
 #' @rdname print
 #'
 #' @title Print Basic Summary of a `networkLite`
 #'
 #' @param x A `networkLite` object.
-#' @param ... additional arguments
+#' @param ... additional arguments passed to [print.network()] and
+#'   [summary.network()].
 #'
-#' @return The `networkLite` is returned invisibly.
-#'
-#' @details
-#' This method prints a basic summary of a `networkLite` object,
-#' including network size, edge count, and attribute names.
+#' @return `print.networkLite()` returns `networkLite` invisibly.
 #'
 #' @export
-#'
 print.networkLite <- function(x, ...) {
-  cat("networkLite with properties:\n")
-  cat("  Network size:", network.size(x), "\n")
-  cat("  Edge count:", network.edgecount(x, na.omit = FALSE), "\n")
-  cat("    Non-missing edge count:", network.edgecount(x, na.omit = TRUE), "\n")
-  cat("    Missing edge count:", network.naedgecount(x), "\n")
-  cat("  Network attributes:", list.network.attributes(x), "\n")
-  cat("  Vertex attributes:", list.vertex.attributes(x), "\n")
-  cat("  Edge attributes:", list.edge.attributes(x), "\n")
-  invisible(x)
+  cat(NETWORKLITE_PRINT_HEADER, "\n", sep = "")
+  NextMethod()
+}
+
+#' @rdname print
+#' @return `summary.networkLite()` returns a `summary.network` object.
+#' @export
+summary.networkLite <- function(x, ...) {
+  o <- NextMethod()
+  structure(o, class = c("summary.networkLite", class(o)))
+}
+
+#' @noRd
+#' @export
+print.summary.networkLite <- function(x, ...) {
+  cat(NETWORKLITE_PRINT_HEADER, "\n", sep = "")
+  NextMethod()
 }
 
 #' @rdname is.na

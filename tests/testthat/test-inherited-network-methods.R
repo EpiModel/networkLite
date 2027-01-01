@@ -72,18 +72,22 @@ test_that("the legacy as.tibble entry point forwards to as_tibble", {
   expect_equal(result, suppressWarnings(tibble::as.tibble(nw, attrnames = "weight")))
 })
 
-test_that("summary creates a summary.network but printing requires network storage", {
+test_that("print.network, summary.network, and print.summary.network work", {
   nw <- inherited_method_network()
   lite <- as.networkLite(nw)
-  result <- summary(lite, na.omit = FALSE, print.adj = FALSE)
+  result <- summary(lite)
 
   expect_s3_class(result, "summary.network")
   expect_s3_class(result, "networkLite")
-  expect_false(result %n% "summary.na.omit")
-  expect_false(result %n% "summary.print.adj")
-  expect_error(capture.output(print(result)), "no applicable method for 'get.edge.attribute'")
-  expect_identical(capture.output(print(to_network_networkLite(result))),
-                   capture.output(print(summary(nw, na.omit = FALSE, print.adj = FALSE))))
+  expect_true(result %n% "summary.na.omit")
+  expect_true(result %n% "summary.print.adj")
+  # Identical except for the header:
+  expect_identical(capture.output(print(lite)),
+                   c(NETWORKLITE_PRINT_HEADER,
+                     capture.output(print(nw))))
+  expect_identical(capture.output(print(result)),
+                   c(NETWORKLITE_PRINT_HEADER,
+                     capture.output(print(summary(nw)))))
 })
 
 test_that("edge queries require network storage", {

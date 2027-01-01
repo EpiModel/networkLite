@@ -2,22 +2,24 @@
 % Please edit documentation in R/misc.R
 \name{print.networkLite}
 \alias{print.networkLite}
+\alias{summary.networkLite}
 \title{Print Basic Summary of a \code{networkLite}}
 \usage{
 \method{print}{networkLite}(x, ...)
+
+\method{summary}{networkLite}(x, ...)
 }
 \arguments{
 \item{x}{A \code{networkLite} object.}
 
-\item{...}{additional arguments}
+\item{...}{additional arguments passed to \code{\link[network:print.network]{print.network()}} and
+\code{\link[network:summary.network]{summary.network()}}.}
 }
 \value{
-The \code{networkLite} is returned invisibly.
+\code{print.networkLite()} returns \code{networkLite} invisibly.
+
+\code{summary.networkLite()} returns a \code{summary.network} object.
 }
 \description{
 Print Basic Summary of a \code{networkLite}
-}
-\details{
-This method prints a basic summary of a \code{networkLite} object,
-including network size, edge count, and attribute names.
 }
